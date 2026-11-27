@@ -19,11 +19,32 @@ document.addEventListener('DOMContentLoaded', () => {
     const range = stage.querySelector('.ba-range');
     if (!range) return;
 
-    const updatePosition = () => {
-      stage.style.setProperty('--position', `${range.value}%`);
-    };
+    const updatePosition = () => stage.style.setProperty('--position', `${range.value}%`);
     range.addEventListener('input', updatePosition);
     updatePosition();
+  });
+
+  const filterButtons = document.querySelectorAll('[data-filter]');
+  const productCards = document.querySelectorAll('.product-card[data-category]');
+  const resultsLabel = document.querySelector('[data-catalog-results]');
+  filterButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const selectedCategory = button.dataset.filter;
+      let visibleCount = 0;
+      filterButtons.forEach((item) => {
+        const active = item === button;
+        item.classList.toggle('active', active);
+        item.setAttribute('aria-pressed', String(active));
+      });
+      productCards.forEach((card) => {
+        const visible = selectedCategory === 'all' || card.dataset.category === selectedCategory;
+        card.hidden = !visible;
+        if (visible) visibleCount += 1;
+      });
+      if (resultsLabel) {
+        resultsLabel.textContent = `${visibleCount} produit${visibleCount > 1 ? 's' : ''} affiché${visibleCount > 1 ? 's' : ''}`;
+      }
+    });
   });
 
   const form = document.querySelector('[data-contact-form]');
